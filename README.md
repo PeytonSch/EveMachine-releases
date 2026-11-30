@@ -22,6 +22,8 @@ Open an [issue](https://github.com/PeytonSch/EveMachine-releases/issues). If som
 
 This repository holds Eve Machine's releases and its download website (`site/`, published with Cloudflare Pages). The source code is kept separately; each release here is built and published automatically from it.
 
+The website is plain HTML, CSS and JavaScript with no build step: `site/index.html`, `site/styles.css` and `site/app.js`. To look at it locally, run `python -m http.server 4173 --directory site` and open <http://localhost:4173>. Its screenshots come from the app's demo mode and are made by `tools/capture-screenshots.cjs` (instructions at the top of that file).
+
 ## Privacy
 
 Everything Eve Machine stores stays on your computer. There is no Eve Machine server, account or analytics. You log in on CCP's own website, so Eve Machine never sees your EVE password, and you can revoke its access at any time at [community.eveonline.com/support/third-party-applications](https://community.eveonline.com/support/third-party-applications/).

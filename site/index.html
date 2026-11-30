@@ -3,282 +3,681 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Eve Machine</title>
-  <meta name="description" content="A free desktop companion for EVE Online on Windows: assets, industry, market, mining, planetary and local intel in one place.">
+  <title>Eve Machine: your whole EVE Online empire in one window</title>
+  <meta name="description" content="A free desktop companion for EVE Online on Windows. Assets, industry, markets, mining, planets, combat and intel for every character you own, in one app that keeps your data on your computer.">
   <meta property="og:title" content="Eve Machine">
-  <meta property="og:description" content="A free desktop companion for EVE Online on Windows: assets, industry, market, mining, planetary and local intel in one place.">
+  <meta property="og:description" content="Your whole EVE Online empire in one window. Free for Windows.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="icon.png">
-  <meta name="theme-color" content="#070a12">
+  <meta property="og:site_name" content="Eve Machine">
+  <meta property="og:url" content="https://evemachine.com/">
+  <meta property="og:image" content="https://evemachine.com/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Eve Machine's Overview tab under the headline: Your whole empire. One window.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://evemachine.com/og.jpg">
+  <link rel="canonical" href="https://evemachine.com/">
+  <meta name="theme-color" content="#05070d">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon.png">
-  <style>
-    :root {
-      --bg: #070a12;
-      --bg-raised: #0d1322;
-      --bg-card: #111a2d;
-      --line: #1f2a44;
-      --text: #e2e8f0;
-      --text-dim: #94a3b8;
-      --text-faint: #64748b;
-      --accent: #ff4a3a;
-      --accent-hover: #ff6a52;
-      --accent-ink: #1a0303;
-      --link: #67e8f9;
-      --radius: 14px;
-      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: var(--link); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
-
-    header.top {
-      position: sticky; top: 0; z-index: 10;
-      background: rgba(7, 10, 18, 0.85);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--line);
-    }
-    header.top .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
-    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; letter-spacing: 0.01em; }
-    .brand:hover { text-decoration: none; }
-    .brand img { width: 30px; height: 30px; }
-    nav { margin-left: auto; display: flex; gap: 20px; font-size: 14px; }
-    nav a { color: var(--text-dim); }
-    nav a:hover { color: var(--text); text-decoration: none; }
-
-    .hero { padding: 88px 0 72px; text-align: center; position: relative; overflow: hidden; }
-    .hero::before {
-      content: ""; position: absolute; inset: -40% -20% auto; height: 640px;
-      background: radial-gradient(closest-side, rgba(255, 74, 58, 0.18), transparent 70%);
-      pointer-events: none;
-    }
-    .hero > .wrap { position: relative; }
-    .hero img.logo { width: 112px; height: 112px; filter: drop-shadow(0 12px 40px rgba(255, 74, 58, 0.35)); }
-    .hero h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.1; margin: 20px 0 14px; letter-spacing: -0.02em; }
-    .hero p.lead { font-size: clamp(17px, 2.2vw, 20px); color: var(--text-dim); max-width: 640px; margin: 0 auto 32px; }
-    .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 14px 26px; border-radius: 999px; font-weight: 650; font-size: 16px;
-      border: 1px solid transparent; transition: background 0.15s, border-color 0.15s;
-    }
-    .btn:hover { text-decoration: none; }
-    .btn-primary { background: var(--accent); color: var(--accent-ink); }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-ghost { border-color: var(--line); color: var(--text); background: var(--bg-raised); }
-    .btn-ghost:hover { border-color: #33415f; }
-    .btn svg { width: 20px; height: 20px; flex: none; }
-    .meta { margin-top: 16px; font-size: 14px; color: var(--text-faint); }
-    .meta strong { color: var(--text-dim); font-weight: 600; }
-
-    .hero-shot {
-      display: block; margin: 48px auto 0; max-width: 1040px;
-      border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 74, 58, 0.08);
-    }
-    .hero-shot img, .tour img { display: block; width: 100%; height: auto; }
-    .tour { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 24px; }
-    .tour figure { margin: 0; }
-    .tour figure:last-child:nth-child(odd) { grid-column: 1 / -1; max-width: calc(50% - 12px); justify-self: center; }
-    .tour a { display: block; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; transition: border-color 0.15s, transform 0.15s; }
-    .tour a:hover { border-color: #33415f; transform: translateY(-2px); }
-    .tour figcaption { margin-top: 10px; font-size: 14.5px; color: var(--text-dim); }
-    .tour figcaption strong { color: var(--text); }
-    @media (max-width: 760px) {
-      .tour { grid-template-columns: 1fr; }
-      .tour figure:last-child:nth-child(odd) { max-width: none; }
-    }
-
-    section { padding: 64px 0; border-top: 1px solid var(--line); scroll-margin-top: 60px; }
-    h2 { font-size: 28px; margin: 0 0 8px; letter-spacing: -0.01em; }
-    .sub { color: var(--text-dim); margin: 0 0 32px; }
-
-    .features { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-    .feature { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
-    .feature h3 { margin: 0 0 4px; font-size: 16px; }
-    .feature p { margin: 0; color: var(--text-dim); font-size: 14.5px; }
-
-    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-    .two .aside { padding-top: 98px; }
-    @media (max-width: 760px) {
-      .two { grid-template-columns: 1fr; }
-      .two .aside { padding-top: 0; }
-      nav { display: none; }
-    }
-    ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
-    ol.steps li { counter-increment: step; position: relative; padding: 0 0 18px 44px; color: var(--text-dim); }
-    ol.steps li strong { color: var(--text); }
-    ol.steps li::before {
-      content: counter(step); position: absolute; left: 0; top: 0;
-      width: 28px; height: 28px; border-radius: 50%;
-      display: grid; place-items: center; font-size: 14px; font-weight: 700;
-      background: var(--bg-card); border: 1px solid var(--line); color: var(--text);
-    }
-    .note {
-      background: var(--bg-card); border: 1px solid var(--line); border-left: 3px solid #f59e0b;
-      border-radius: 10px; padding: 14px 16px; font-size: 14.5px; color: var(--text-dim);
-    }
-    .note strong { color: var(--text); }
-    .note + .note { margin-top: 12px; }
-    code, .mono { font-family: var(--mono); font-size: 0.88em; }
-    .hash { word-break: break-all; color: var(--text); }
-
-    .notes {
-      background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 4px 24px 18px; color: var(--text-dim); font-size: 15px;
-    }
-    .notes h3 { color: var(--text); font-size: 15px; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: 0.06em; }
-    .notes ul { margin: 0; padding-left: 20px; }
-    .notes li { margin: 4px 0; }
-    .notes strong { color: var(--text); }
-    .notes .loading { padding: 18px 0 0; }
-
-    ul.plain { margin: 0; padding-left: 20px; color: var(--text-dim); }
-    ul.plain li { margin: 6px 0; }
-    ul.plain strong { color: var(--text); }
-
-    footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--text-faint); font-size: 13px; }
-    footer .links { display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 18px; font-size: 14px; }
-    footer p { margin: 0; max-width: 860px; }
-  </style>
+  <link rel="preload" href="fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="top">
+  <header class="nav">
     <div class="wrap">
-      <a class="brand" href="#"><img src="icon.svg" alt="">Eve Machine</a>
-      <nav>
-        <a href="#tour">Screenshots</a>
-        <a href="#features">Features</a>
-        <a href="#install">Install</a>
-        <a href="#whats-new">What's new</a>
+      <a class="brand" href="#top"><img src="icon.svg" alt="" width="28" height="28">Eve Machine</a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#highlights">Highlights</a>
+        <a href="#overview">Overview</a>
+        <a href="#industry">Industry</a>
+        <a href="#market">Market</a>
+        <a href="#wealth">Wealth</a>
+        <a href="#harvest">Mining &amp; planets</a>
+        <a href="#combat">Combat</a>
+        <a href="#overlays">Overlays</a>
+        <a href="#social">Corp &amp; intel</a>
+        <a href="#connected">Connected</a>
         <a href="#privacy">Privacy</a>
+        <a href="#install">Install</a>
       </nav>
+      <a class="btn btn-primary btn-small" href="https://github.com/PeytonSch/EveMachine-releases/releases/latest/download/EveMachine-Setup.exe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Download
+      </a>
     </div>
+    <div class="progress" aria-hidden="true"></div>
   </header>
 
-  <main>
+  <main id="top">
+    <!-- ================================ Hero ================================ -->
     <div class="hero">
+      <canvas class="stars" aria-hidden="true"></canvas>
       <div class="wrap">
-        <img class="logo" src="icon.svg" alt="Eve Machine logo">
-        <h1>Eve Machine</h1>
-        <p class="lead">A free desktop companion for EVE Online. Log in your characters once and see where your stuff is, what it's worth, what to build, what you mined and who just jumped into local.</p>
-        <div class="cta">
+        <img class="logo reveal zoom" src="icon.svg" alt="Eve Machine logo" width="84" height="84">
+        <p class="eyebrow reveal" style="--d:1">Free desktop companion for EVE Online</p>
+        <h1 class="display reveal" style="--d:2">Your whole empire. <span class="grad">One window.</span></h1>
+        <p class="lead reveal" style="--d:3">Eve Machine brings every character you own into one app: what you have, what it's worth, what to build next, what you mined, and what needs you right now.</p>
+        <div class="cta reveal" style="--d:4">
           <a class="btn btn-primary" id="download" href="https://github.com/PeytonSch/EveMachine-releases/releases/latest/download/EveMachine-Setup.exe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            Download for Windows
+          </a>
+          <a class="btn btn-ghost" href="#highlights">Take the tour</a>
+        </div>
+        <p class="meta reveal" style="--d:5" data-release="meta">Windows 10 and 11, 64-bit · Free</p>
+      </div>
+      <div class="hero-shot" data-scroll>
+        <a class="window" href="screenshots/overview.webp" data-zoom="The Overview tab, in demo mode">
+          <img src="screenshots/overview.webp" width="1920" height="1201" fetchpriority="high" alt="Eve Machine's Overview tab: wallet, assets, industry jobs, planets and market orders across three characters, with a list of what needs attention and what is coming up in the next 48 hours.">
+        </a>
+      </div>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-row">
+          <span>Overview</span><span>Characters</span><span>Asset Manager</span><span>Stockpiles &amp; Pipeline</span><span>Shopping List</span><span>Hauling</span><span>Mining</span><span>Combat</span><span>Skill Objectives</span><span>Local Combat Intel</span><span>Corp &amp; Social</span><span>Mission Tracker</span><span>Wallet Journal</span><span>Industry Planner</span><span>Planetary Industry</span><span>Appraisals</span><span>Market Browser</span><span>Launch Pad</span><span>Settings Manager</span><span>Directives &amp; Todos</span>
+          <span>Overview</span><span>Characters</span><span>Asset Manager</span><span>Stockpiles &amp; Pipeline</span><span>Shopping List</span><span>Hauling</span><span>Mining</span><span>Combat</span><span>Skill Objectives</span><span>Local Combat Intel</span><span>Corp &amp; Social</span><span>Mission Tracker</span><span>Wallet Journal</span><span>Industry Planner</span><span>Planetary Industry</span><span>Appraisals</span><span>Market Browser</span><span>Launch Pad</span><span>Settings Manager</span><span>Directives &amp; Todos</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================ Highlights ================================ -->
+    <section class="highlights" id="highlights">
+      <div class="wrap">
+        <div class="head reveal">
+          <h2 class="display">The short version.</h2>
+          <div class="car-nav">
+            <button class="round prev" type="button" aria-label="Previous highlight" data-for="car"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+            <button class="round next" type="button" aria-label="Next highlight" data-for="car"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="carousel" id="car" role="region" aria-roledescription="carousel" aria-label="Highlights">
+        <div class="track" tabindex="0">
+          <figure class="slide c-overview">
+            <img src="screenshots/overview.webp" width="1920" height="1201" loading="lazy" alt="The Overview tab listing what needs attention across three characters.">
+            <figcaption class="slide-text"><p class="eyebrow">Overview</p><p class="say">Everything that needs you today. <span>One list, every character.</span></p></figcaption>
+          </figure>
+          <figure class="slide c-industry">
+            <img class="fill" src="screenshots/flow-close.webp" width="1800" height="563" loading="lazy" alt="A production chain laid out in columns, raw materials on the left and each build step to the right, with lines showing what feeds what.">
+            <figcaption class="slide-text"><p class="eyebrow">Industry</p><p class="say">Follow a build from raw materials <span>all the way to the market.</span></p></figcaption>
+          </figure>
+          <figure class="slide c-market">
+            <img src="screenshots/hubs.webp" width="1920" height="1201" loading="lazy" alt="A shopping list priced at Jita, Amarr, Dodixie, Rens and Hek, with the cheapest hub marked.">
+            <figcaption class="slide-text"><p class="eyebrow">Market</p><p class="say">Five trade hubs, side by side. <span>The cheapest one marked.</span></p></figcaption>
+          </figure>
+          <figure class="slide c-wealth">
+            <img src="screenshots/networth.webp" width="1920" height="1201" loading="lazy" alt="A chart of net worth over ninety days, split into wallets and assets.">
+            <figcaption class="slide-text"><p class="eyebrow">Wealth</p><p class="say">Your net worth, <span>charted day by day.</span></p></figcaption>
+          </figure>
+          <figure class="slide c-combat">
+            <img src="screenshots/combat.webp" width="1920" height="1201" loading="lazy" alt="Live damage dealt and taken for two pilots in a fight.">
+            <figcaption class="slide-text"><p class="eyebrow">Combat</p><p class="say">Live damage for every pilot you fly, <span>read from your game logs.</span></p></figcaption>
+          </figure>
+          <figure class="slide c-harvest">
+            <img src="screenshots/hauling.webp" width="1920" height="1201" loading="lazy" alt="Hauling tasks beside a map of New Eden with a route drawn between Jita and Amarr.">
+            <figcaption class="slide-text"><p class="eyebrow">Hauling</p><p class="say">Every pickup and delivery, <span>on one map.</span></p></figcaption>
+          </figure>
+        </div>
+        <div class="car-foot">
+          <div class="dots"></div>
+          <button class="round play" type="button" aria-label="Pause the highlights">
+            <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg>
+            <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="stats">
+          <div class="stat reveal"><span class="num grad" data-count="20">20</span><p><b>Tabs,</b> one for each part of your life in New Eden.</p></div>
+          <div class="stat reveal" style="--d:1"><span class="num grad" data-count="65">65</span><p><b>Views</b> inside them. Press Space and type to jump to any one.</p></div>
+          <div class="stat reveal" style="--d:2"><span class="num grad" data-count="5">5</span><p><b>Trade hubs</b> compared: Jita, Amarr, Dodixie, Rens and Hek.</p></div>
+          <div class="stat reveal"><span class="num grad" data-count="4">4</span><p><b>Floating windows</b> that pin on top of EVE while you fly.</p></div>
+          <div class="stat reveal" style="--d:1"><span class="num grad" data-count="0" data-from="9">0</span><p><b>Servers, accounts or trackers.</b> Your data stays on your PC.</p></div>
+          <div class="stat reveal" style="--d:2"><span class="num grad"><span data-count="0" data-from="500">0</span><small>ISK</small></span><p><b>Free.</b> No subscription, no paid tier, no ads.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================ Overview ================================ -->
+    <section class="block chapter c-overview" id="overview">
+      <div class="wrap">
+        <div class="head center">
+          <p class="eyebrow reveal">Overview</p>
+          <h2 class="display reveal" style="--d:1">Know what needs you. <span class="grad">Before you undock.</span></h2>
+          <p class="lead reveal" style="--d:2">Each sync reads your wallets, assets, jobs, planets, orders, skills and contracts, then sorts them into one list: <b>what to act on now, what is due today, and what is coming in the next 48 hours.</b></p>
+        </div>
+      </div>
+      <div class="wrap wide">
+        <div class="pin" data-scroll>
+        <figure class="showcase pin-inner">
+          <a class="window pan" href="screenshots/overview-tall.webp" data-zoom="The whole Overview, top to bottom">
+            <img src="screenshots/overview-tall.webp" width="1920" height="3601" loading="lazy" alt="The Overview scrolled from top to bottom: stopped extractors, jobs to deliver, paused skill queues, courier deadlines, contracts, recommended jobs and the market report.">
+          </a>
+          <figcaption>Keep scrolling: the Overview scrolls with you. Every screenshot here is from the app's demo mode, with made-up pilots.</figcaption>
+        </figure>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="grid">
+          <article class="card s7 reveal">
+            <div class="card-text">
+              <h3>Act now, today, good to know.</h3>
+              <p>Stopped extractors, launchpads filling up, jobs ready to deliver, paused skill queues, courier deadlines. <b>Sorted by urgency, and each one click away from the tab that fixes it.</b></p>
+            </div>
+            <a class="card-shot" href="screenshots/overview-attention.webp" data-zoom="Needs your attention"><img src="screenshots/overview-attention.webp" width="1548" height="1200" loading="lazy" alt="The Needs your attention list, grouped into extractors stopped, industry jobs ready to deliver, skill queue and courier deadlines."></a>
+          </article>
+          <article class="card s5 reveal" style="--d:1">
+            <div class="card-text">
+              <h3>The next 48 hours, on one timeline.</h3>
+              <p>Jobs finishing, skills completing, extractors ending, contracts expiring, factories about to run dry. <b>Plan your next login around it.</b></p>
+            </div>
+            <a class="card-shot" href="screenshots/overview-upcoming.webp" data-zoom="Coming up, next 48 hours"><img src="screenshots/overview-upcoming.webp" width="760" height="880" loading="lazy" alt="The Coming up panel listing industry jobs, skills, extractors and contract deadlines by time left."></a>
+          </article>
+          <article class="card s5 reveal">
+            <div class="card-text">
+              <h3>A market report, every day.</h3>
+              <p>What you sold and bought today, in the last 24 hours or the week, <b>after broker fees and sales tax</b>, plus which of your orders have been undercut and by how much.</p>
+            </div>
+            <a class="card-shot" href="screenshots/overview-market.webp" data-zoom="Daily market report"><img src="screenshots/overview-market.webp" width="1800" height="499" loading="lazy" alt="The Market report card with sales, purchases and undercut orders."></a>
+          </article>
+          <article class="card s7 reveal" style="--d:1">
+            <div class="card-text">
+              <h3>Every pilot on one page.</h3>
+              <p>Wallet, assets, skill points, training, industry slots, market order slots and planets for each character, <b>with your own nickname on every alt</b> so you always know who is who.</p>
+            </div>
+            <a class="card-shot" href="screenshots/characters-cards.webp" data-zoom="Characters"><img src="screenshots/characters-cards.webp" width="1800" height="534" loading="lazy" alt="Three character cards with wallet, assets, skill points, training, industry, market and planets."></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================ Industry ================================ -->
+    <div class="rule"></div>
+    <section class="block chapter c-industry" id="industry">
+      <div class="wrap">
+        <div class="head">
+          <p class="eyebrow reveal">Industry</p>
+          <h2 class="display reveal" style="--d:1">From blueprint <span class="grad">to the market.</span></h2>
+          <p class="lead reveal" style="--d:2">Plan one job or run a whole production line. Eve Machine knows every blueprint in CCP's static data, what is sitting in your hangars, and what everything costs right now.</p>
+        </div>
+      </div>
+      <div class="wrap wide">
+        <div class="story">
+          <div class="steps">
+            <article class="step">
+              <p class="n">01 · Planner</p>
+              <h3>Cost a build before you start it.</h3>
+              <p>Pick a blueprint, set ME and TE, choose your structure. You get every material against <b>what you already have on hand</b>, the job cost, the profit and the profit per hour.</p>
+              <ul>
+                <li>Count materials from all your assets, one station, or one container</li>
+                <li>Spare components from whole batches are priced too</li>
+                <li>Multibuy lists for what is missing, ready to paste into EVE</li>
+              </ul>
+              <a class="window step-shot" href="screenshots/planner.webp" data-zoom="Industry Planner"><img src="screenshots/planner.webp" width="1920" height="1201" loading="lazy" alt="The Industry Planner with a Caracal blueprint: production cost, product value, net profit and the materials needed against stock."></a>
+            </article>
+            <article class="step">
+              <p class="n">02 · Multi build</p>
+              <h3>Paste a list. Get the whole bill.</h3>
+              <p>Drop in a fit, a doctrine or a restock list. Eve Machine adds up the raw materials, the components in between and the total build time, then tells you <b>which components are worth building and which to just buy</b>.</p>
+              <ul>
+                <li>Advice ranked by ISK saved per hour of job time</li>
+                <li>Flip any component between Build and Buy and watch the totals move</li>
+              </ul>
+              <a class="window step-shot" href="screenshots/multibuild.webp" data-zoom="Multi build"><img src="screenshots/multibuild.webp" width="1920" height="1201" loading="lazy" alt="Multi build with a pasted list of Sabres, Hammerhead IIs and missiles: four ways to source it and build-or-buy advice per component."></a>
+            </article>
+            <article class="step">
+              <p class="n">03 · Pipelines</p>
+              <h3>Run it as a production line.</h3>
+              <p>One click turns a plan into a pipeline: stage by stage from raw materials to the market, each showing <b>what is on hand, in production, in transit and still short</b>.</p>
+              <ul>
+                <li>Keep a market stocked, or keep a stockpile filled for your own use</li>
+                <li>Shortages become a shopping list and a hauling manifest</li>
+              </ul>
+              <a class="window step-shot" href="screenshots/pipeline.webp" data-zoom="Pipeline dashboard"><img src="screenshots/pipeline.webp" width="1920" height="1201" loading="lazy" alt="The pipeline dashboard: a production line in five stages with readiness per stage and the ISK still short."></a>
+            </article>
+            <article class="step">
+              <p class="n">04 · Full chain</p>
+              <h3>See the whole chain, bottom up.</h3>
+              <p>Every raw material in the first column, then each job that can run, step by step, up to the product. <b>Hover an item to light up everything it is made from and everything it ends up in.</b></p>
+              <ul>
+                <li>ISK per hour on every job, build against buy</li>
+                <li>Switch any step to Buy right there, and the chain reshapes</li>
+              </ul>
+              <a class="window step-shot" href="screenshots/flow.webp" data-zoom="Full chain, bottom-up flow"><img src="screenshots/flow.webp" width="1920" height="1201" loading="lazy" alt="The bottom-up flow of a pipeline, raw materials on the left and products on the right, with lines showing what feeds what."></a>
+            </article>
+            <article class="step">
+              <p class="n">05 · What next</p>
+              <h3>Know what is worth building today.</h3>
+              <p>Recommended jobs looks at your blueprints, your hangars and the market, and lists what to restock and <b>what you can build right now from materials you already own</b>, with profit, ISK per hour and how fast it sells.</p>
+              <ul>
+                <li>A Jobs view for everything running or waiting to be delivered</li>
+                <li>Track running jobs as build goals, all the way to the haul</li>
+              </ul>
+              <a class="window step-shot" href="screenshots/recommended.webp" data-zoom="Recommended jobs"><img src="screenshots/recommended.webp" width="1920" height="1201" loading="lazy" alt="Recommended jobs: items to restock and items buildable from the hangar, with profit, ISK per hour and market volume."></a>
+            </article>
+          </div>
+          <div class="stage" aria-hidden="true">
+            <div class="frames">
+              <div class="frame"><a class="window" href="screenshots/planner.webp" data-zoom="Industry Planner" tabindex="-1"><img src="screenshots/planner.webp" width="1920" height="1201" loading="lazy" alt=""></a></div>
+              <div class="frame"><a class="window" href="screenshots/multibuild.webp" data-zoom="Multi build" tabindex="-1"><img src="screenshots/multibuild.webp" width="1920" height="1201" loading="lazy" alt=""></a></div>
+              <div class="frame"><a class="window" href="screenshots/pipeline.webp" data-zoom="Pipeline dashboard" tabindex="-1"><img src="screenshots/pipeline.webp" width="1920" height="1201" loading="lazy" alt=""></a></div>
+              <div class="frame"><a class="window" href="screenshots/flow.webp" data-zoom="Full chain, bottom-up flow" tabindex="-1"><img src="screenshots/flow.webp" width="1920" height="1201" loading="lazy" alt=""></a></div>
+              <div class="frame"><a class="window" href="screenshots/recommended.webp" data-zoom="Recommended jobs" tabindex="-1"><img src="screenshots/recommended.webp" width="1920" height="1201" loading="lazy" alt=""></a></div>
+            </div>
+            <div class="pips"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="grid" style="margin-top: 0">
+          <article class="card s12 reveal">
+            <div class="card-text wide-text">
+              <p class="eyebrow">Up close</p>
+              <h3>47 jobs, four levels deep. Each one priced.</h3>
+              <p>This is the chain for ten Sabres, fifty Hammerhead IIs and five thousand missiles, built all the way down from moon goo. A green tag is what building that step earns over buying it, per hour of job time. <b>A red cart means the market is cheaper: flip it to Buy and the chain shrinks.</b></p>
+            </div>
+            <a class="card-shot" href="screenshots/flow.webp" data-zoom="Full chain, bottom-up flow"><img src="screenshots/flow-close.webp" width="1800" height="563" loading="lazy" alt="Job cards in the bottom-up flow, each with runs, output and an ISK per hour tag, joined by lines."></a>
+          </article>
+        </div>
+        <div class="facts">
+          <div class="fact reveal"><b>Jobs</b><span>Everything running or waiting to be delivered, for all your characters, soonest first.</span></div>
+          <div class="fact reveal" style="--d:1"><b>Build goals</b><span>Follow a chain to its final product, and the Overview tells you what to start or deliver next.</span></div>
+          <div class="fact reveal" style="--d:2"><b>Stockpiles</b><span>Set targets for what you keep on hand. Shortages become a multibuy and a hauling manifest.</span></div>
+          <div class="fact reveal" style="--d:3"><b>Kept for you</b><span>A pipeline can keep your own reserve filled, such as ammo at your mission hub.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================ Market ================================ -->
+    <div class="rule"></div>
+    <section class="block chapter c-market" id="market">
+      <div class="wrap">
+        <div class="head center">
+          <p class="eyebrow reveal">Market</p>
+          <h2 class="display reveal" style="--d:1">Buy smarter. <span class="grad">Sell faster.</span></h2>
+          <p class="lead reveal" style="--d:2">Live order-book prices and price history for anything in New Eden, and <b>proper books on your own trading</b>: what you paid, what you made, and how quickly it moved.</p>
+        </div>
+      </div>
+      <div class="wrap wide">
+        <figure class="showcase" data-scroll>
+          <a class="window" href="screenshots/market.webp" data-zoom="Market Browser"><img src="screenshots/market.webp" width="1920" height="1201" loading="lazy" alt="The Market Browser watchlist with buy and sell prices, spreads, valuations and daily volume at Jita."></a>
+        </figure>
+      </div>
+      <div class="wrap">
+        <div class="grid">
+          <article class="card s12 reveal">
+            <div class="card-text wide-text">
+              <p class="eyebrow">Compare hubs</p>
+              <h3>Five hubs. One answer.</h3>
+              <p>Paste a shopping list and see what it costs at Jita, Amarr, Dodixie, Rens and Hek. The cheapest hub is marked, a split buy sends each item to its cheapest stop, and <b>a hub never looks cheap just because it is missing items</b>.</p>
+            </div>
+            <a class="card-shot" href="screenshots/hubs.webp" data-zoom="Compare hubs for a list"><img src="screenshots/hubs-cards.webp" width="1800" height="423" loading="lazy" alt="Totals for a shopping list at five trade hubs, Jita marked cheapest, with a note where a hub is missing an item."></a>
+          </article>
+          <article class="card s6 reveal">
+            <div class="card-text">
+              <h3>Know the moment you are undercut.</h3>
+              <p>Every open order against its best competitor: how far off you are, how many units are ahead of you, and how long the queue takes to clear.</p>
+            </div>
+            <a class="card-shot" href="screenshots/orders.webp" data-zoom="My Orders"><img src="screenshots/orders-crop.webp" width="1488" height="780" loading="lazy" alt="Open market orders with the best competitor's price and the units ahead in the queue."></a>
+          </article>
+          <article class="card s6 reveal" style="--d:1">
+            <div class="card-text">
+              <h3>Your trading, in proper books.</h3>
+              <p>Realized profit, margin and cost basis (average or FIFO) per item, sell-through and fill rate, and a ledger that keeps growing <b>past the one month EVE itself remembers</b>.</p>
+            </div>
+            <a class="card-shot" href="screenshots/item.webp" data-zoom="Item detail: your trading"><img src="screenshots/item-trading.webp" width="1548" height="636" loading="lazy" alt="The Your trading panel: sales, realized profit, cost basis, speed, inventory and listings for one item."></a>
+          </article>
+        </div>
+        <div class="facts">
+          <div class="fact reveal"><b>Shopping lists</b><span>One per fit or restock. Paste from EVE, pull in stockpile shortfalls, subtract what you own, copy back as a multibuy.</span></div>
+          <div class="fact reveal" style="--d:1"><b>Sold per day</b><span>How many units really trade, and how many days of that volume your stack is, before you haul it anywhere.</span></div>
+          <div class="fact reveal" style="--d:2"><b>Appraisals</b><span>Price a pasted list or a whole sell window, with a Jita sanity check when you sell elsewhere.</span></div>
+          <div class="fact reveal" style="--d:3"><b>Price history</b><span>Daily history and a volume-weighted valuation for every item, kept as you browse.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================ Wealth ================================ -->
+    <div class="rule"></div>
+    <section class="block chapter c-wealth" id="wealth">
+      <div class="wrap">
+        <div class="head center">
+          <p class="eyebrow reveal">Assets &amp; wealth</p>
+          <h2 class="display reveal" style="--d:1">Everything you own. <span class="grad">And what it is worth.</span></h2>
+          <p class="lead reveal" style="--d:2">Every hangar, ship and container across all your characters (and your corporation's, with the Director role), searchable in one place and valued at market prices. Then watch the total move, day by day.</p>
+        </div>
+      </div>
+      <div class="wrap wide">
+        <div class="pin" data-scroll>
+        <figure class="showcase pin-inner">
+          <a class="window pan" href="screenshots/networth-tall.webp" data-zoom="The Net worth page, top to bottom">
+            <img src="screenshots/networth-tall.webp" width="1920" height="3068" loading="lazy" alt="The Net worth page: a chart of wallets and assets over time, gains and losses per week, a calendar of days, each character's share, asset types and biggest holdings.">
+          </a>
+          <figcaption>The Net worth page, top to bottom.</figcaption>
+        </figure>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="grid">
+          <article class="card s6 reveal">
+            <div class="card-text">
+              <h3>Good weeks and bad ones.</h3>
+              <p>Gains and losses by day, week or month, and a six-month calendar with one square a day.</p>
+            </div>
+            <a class="card-shot" href="screenshots/nw-calendar.webp" data-zoom="Day by day"><img src="screenshots/nw-calendar.webp" width="1170" height="428" loading="lazy" alt="A calendar heat map of daily gains and losses."></a>
+          </article>
+          <article class="card s6 reveal" style="--d:1">
+            <div class="card-text">
+              <h3>Where the ISK actually sits.</h3>
+              <p>Your biggest holdings, what types they are and which stations hold them.</p>
+            </div>
+            <a class="card-shot" href="screenshots/nw-holdings.webp" data-zoom="Biggest holdings"><img src="screenshots/nw-holdings.webp" width="1170" height="624" loading="lazy" alt="A ranked list of the most valuable items owned, with their share of the total."></a>
+          </article>
+          <article class="card s5 reveal">
+            <div class="card-text">
+              <h3>How fast it turns into ISK.</h3>
+              <p>What is liquid now, what sells to buy orders today, and what needs listing and waiting.</p>
+            </div>
+            <a class="card-shot" href="screenshots/nw-liquid.webp" data-zoom="How quickly it turns into ISK"><img src="screenshots/nw-liquid.webp" width="1170" height="624" loading="lazy" alt="A bar splitting net worth into ISK in wallets, assets at buy orders and extra from sell orders."></a>
+          </article>
+          <article class="card s7 reveal" style="--d:1">
+            <div class="card-text">
+              <p class="eyebrow">Asset Manager</p>
+              <h3>Find anything you own in seconds.</h3>
+              <p>Search by item, group, system, container or owner, and stack searches with AND or OR. Tens of thousands of assets stay quick, and <b>every row links to the item's market and to how to build it</b>.</p>
+            </div>
+            <a class="card-shot" href="screenshots/assets.webp" data-zoom="Asset Manager"><img src="screenshots/assets-crop.webp" width="1800" height="864" loading="lazy" alt="The Asset Manager table grouped by station, with categories, containers, quantities and market values."></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================ Mining & planets ================================ -->
+    <div class="rule"></div>
+    <section class="block chapter c-harvest" id="harvest">
+      <div class="wrap">
+        <div class="head">
+          <p class="eyebrow reveal">Mining &amp; planets</p>
+          <h2 class="display reveal" style="--d:1">Rocks, moons and planets. <span class="grad">All accounted for.</span></h2>
+          <p class="lead reveal" style="--d:2">Your mining ledger and your colonies, valued the way you choose, plus a live read of your game logs while the lasers are running.</p>
+        </div>
+        <div class="grid">
+          <article class="card s7 reveal">
+            <div class="card-text">
+              <h3>Planet to planet, as one chain.</h3>
+              <p>See what each colony makes, what it feeds, where the chain runs short and what the customs offices take. Extractor timers and full launchpads land on your Overview before they cost you.</p>
+            </div>
+            <a class="card-shot" href="screenshots/pi-chain.webp" data-zoom="Planetary chain"><img src="screenshots/pi-chain-crop.webp" width="1800" height="947" loading="lazy" alt="A planet-to-planet production chain with rates per hour on the arrows between colonies."></a>
+          </article>
+          <article class="card s5 reveal" style="--d:1">
+            <div class="card-text">
+              <h3>What to mine first.</h3>
+              <p>Works out what kind of site you are in and ranks the ores there by ISK per m³ at live prices. On a much cheaper rock than the best one? It says so.</p>
+            </div>
+            <a class="card-shot" href="screenshots/mining-rate.webp" data-zoom="Mining rate"><img src="screenshots/mining-live.webp" width="1120" height="840" loading="lazy" alt="The live mining view naming the site and ranking ore grades from most to least valuable."></a>
+          </article>
+          <article class="card s5 reveal">
+            <div class="card-text">
+              <h3>Never run the core dry.</h3>
+              <p>Orca and Rorqual pilots get two countdowns: how long the fuel bay lasts, and how long all the Heavy Water on board does.</p>
+            </div>
+            <a class="card-shot" href="screenshots/mining-tall.webp" data-zoom="Mining ledger, with industrial core fuel"><img src="screenshots/mining-fuel.webp" width="1140" height="548" loading="lazy" alt="Industrial core fuel timers for an Orca: fuel bay runs dry in 11 minutes, all holds in 1 hour 59 minutes."></a>
+          </article>
+          <article class="card s7 reveal" style="--d:1">
+            <div class="card-text">
+              <h3>The ledger, the way you value it.</h3>
+              <p>ISK mined per day, by ore, pilot and system, priced as raw ore, compressed ore or refined minerals at your own refine rate. Set a monthly goal and watch your pace.</p>
+            </div>
+            <a class="card-shot" href="screenshots/mining-tall.webp" data-zoom="Mining ledger"><img src="screenshots/mining-ledger.webp" width="1572" height="628" loading="lazy" alt="The mining ledger: ISK mined per day as a bar chart, with pilots and ores beside it."></a>
+          </article>
+        </div>
+        <div class="facts">
+          <div class="fact reveal"><b data-count="65.9" data-decimals="1" data-suffix="k m³/h">65.9k m³/h</b><span>Live rate and ISK per hour for every pilot mining right now, from the game logs.</span></div>
+          <div class="fact reveal" style="--d:1"><b>Hold full in 4m</b><span>Ore hold fill for each pilot, with an alert before the lasers go idle.</span></div>
+          <div class="fact reveal" style="--d:2"><b>P0 to P4</b><span>Plan a planetary chain and the planets it needs before you spend a command center.</span></div>
+          <div class="fact reveal" style="--d:3"><b>Sell or convert</b><span>Which planetary goods to sell as they are, and which are worth turning into the next tier.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================ Combat ================================ -->
+    <div class="rule"></div>
+    <section class="block chapter c-combat" id="combat">
+      <div class="wrap">
+        <div class="head center">
+          <p class="eyebrow reveal">Combat &amp; missions</p>
+          <h2 class="display reveal" style="--d:1">See the whole fight. <span class="grad">Every pilot.</span></h2>
+          <p class="lead reveal" style="--d:2">EVE writes a combat log for each client you run. Eve Machine reads them all on your PC and turns them into live damage, site reports, and an honest ISK per hour.</p>
+        </div>
+      </div>
+      <div class="wrap wide">
+        <figure class="showcase" data-scroll>
+          <a class="window" href="screenshots/combat.webp" data-zoom="Combat"><img src="screenshots/combat.webp" width="1920" height="1201" loading="lazy" alt="The Combat tab: damage dealt and taken per pilot over the last ten minutes, incoming fire against tank, effects and bounties."></a>
+        </figure>
+      </div>
+      <div class="wrap">
+        <div class="grid">
+          <article class="card s7 reveal">
+            <div class="card-text">
+              <h3>One report for the whole fleet.</h3>
+              <p>Multiboxing splits a fight across several logs. The site report stitches them back together: damage dealt and taken per pilot on one timeline, the hardest 30 seconds, and <b>whether one pilot could have tanked it if every NPC had shot them</b>.</p>
+            </div>
+            <a class="card-shot" href="screenshots/combat-site.webp" data-zoom="Site report"><img src="screenshots/combat-report.webp" width="1520" height="628" loading="lazy" alt="A combat site report with a damage timeline for each pilot."></a>
+          </article>
+          <article class="card s5 reveal" style="--d:1">
+            <div class="card-text">
+              <h3>The cheat sheet you keep alt-tabbing for.</h3>
+              <p>Damage to deal, resists to fit, triggers to watch and drones to bring, for missions and combat sites, beside your LP and ISK per hour.</p>
+            </div>
+            <a class="card-shot" href="screenshots/missions.webp" data-zoom="Mission and site cheat sheet"><img src="screenshots/missions-crop.webp" width="1200" height="860" loading="lazy" alt="A mission cheat sheet with the damage plan and what to prepare for."></a>
+          </article>
+        </div>
+        <div class="facts">
+          <div class="fact reveal"><b>Cap empty</b><span>A warning, a chime and a desktop notification the moment a module cannot cycle.</span></div>
+          <div class="fact reveal" style="--d:1"><b>Taking now</b><span>Incoming damage against the tank you set: green while it holds, red once it does not.</span></div>
+          <div class="fact reveal" style="--d:2"><b>Paste your loot</b><span>Mission sessions total bounties, rewards, LP at your rate and pasted loot into ISK per hour.</span></div>
+          <div class="fact reveal" style="--d:3"><b>Log the run</b><span>Turn a finished site into a ledger entry, with its bounties, time and loot already filled in.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================ Overlays ================================ -->
+    <div class="rule"></div>
+    <section class="block chapter c-overlay" id="overlays">
+      <div class="wrap">
+        <div class="head center">
+          <p class="eyebrow reveal">Floating tools</p>
+          <h2 class="display reveal" style="--d:1">Small windows. <span class="grad">Right on top of EVE.</span></h2>
+          <p class="lead reveal" style="--d:2">Four tools lift out of the app and pin above the game: mining rate and ore holds, live damage and tank, who is dangerous in local, and chat from all your pilots. Fold one down to its title bar, make it see-through, and get on with flying.</p>
+        </div>
+        <div class="desk reveal zoom" data-scroll>
+          <canvas class="stars" aria-hidden="true"></canvas>
+          <p class="desk-label">Your EVE client<br>goes here</p>
+          <div class="float f1"><img src="screenshots/tool-mining.webp" width="576" height="1270" loading="lazy" alt="The floating Mining window: live rate and ore hold fill per pilot."></div>
+          <div class="float f2"><img src="screenshots/tool-combat.webp" width="576" height="962" loading="lazy" alt="The floating Combat window: damage being taken now, per pilot."></div>
+          <div class="float f3"><img src="screenshots/tool-chat.webp" width="720" height="700" loading="lazy" alt="The floating Chat window: live messages from several channels."></div>
+        </div>
+        <div class="facts">
+          <div class="fact reveal"><b>Always on top</b><span>Pin a tool and it stays above the EVE window, on any monitor.</span></div>
+          <div class="fact reveal" style="--d:1"><b>Out of the way</b><span>Fold it to a title bar that still shows the one number you care about.</span></div>
+          <div class="fact reveal" style="--d:2"><b>See-through</b><span>Dial the opacity down until it reads like part of the game's own interface.</span></div>
+          <div class="fact reveal" style="--d:3"><b>Read only</b><span>Everything comes from the logs EVE already writes. Nothing touches the client.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================ Corp & intel ================================ -->
+    <div class="rule"></div>
+    <section class="block chapter c-social" id="social">
+      <div class="wrap">
+        <div class="head">
+          <p class="eyebrow reveal">Corp, chat &amp; intel</p>
+          <h2 class="display reveal" style="--d:1">Your corp, your mail, <span class="grad">your local.</span></h2>
+          <p class="lead reveal" style="--d:2">The talking side of EVE for all your characters at once, and a quick answer to the oldest question in the game: who just came into system?</p>
+        </div>
+        <div class="grid">
+          <article class="card s6 reveal">
+            <div class="card-text">
+              <h3>One inbox for every pilot.</h3>
+              <p>Corp, alliance, personal and mailing-list mail from all your characters, sorted and searchable. A corp mail three of your alts received shows once.</p>
+            </div>
+            <a class="card-shot" href="screenshots/mail.webp" data-zoom="EVE mail"><img src="screenshots/mail-crop.webp" width="1560" height="700" loading="lazy" alt="A combined EVE mail inbox for three characters."></a>
+          </article>
+          <article class="card s6 reveal" style="--d:1">
+            <div class="card-text">
+              <h3>Chat history you can search.</h3>
+              <p>Every channel EVE logs, by day, going back 90 days. Or switch to Live and follow all of them in one stream, with each corporation's chat in its own colour.</p>
+            </div>
+            <a class="card-shot" href="screenshots/chat.webp" data-zoom="Chat history"><img src="screenshots/chat-crop.webp" width="1560" height="760" loading="lazy" alt="Chat history across corp, fleet and local channels on one timeline."></a>
+          </article>
+          <article class="card s7 reveal">
+            <div class="card-text">
+              <h3>Corp projects, at a glance.</h3>
+              <p>Every active project for each corporation you are in: what it is looking for, how far along it is, the ISK left on offer and when it expires.</p>
+            </div>
+            <a class="card-shot" href="screenshots/projects.webp" data-zoom="Corporation projects"><img src="screenshots/projects-crop.webp" width="1580" height="840" loading="lazy" alt="Corporation projects grouped by corporation with progress bars and rewards."></a>
+          </article>
+          <article class="card s5 reveal" style="--d:1">
+            <div class="card-text">
+              <p class="eyebrow">Local Combat Intel</p>
+              <h3>Copy local. Know who is dangerous.</h3>
+              <p>Select the names in local, press Ctrl+C, and each pilot comes back ranked by threat from their public zKillboard record: known gankers, cyno and capital pilots, recent kills nearby.</p>
+              <p style="margin-top:14px">Sightings remembers who you have seen before, and where.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================ Connected ================================ -->
+    <div class="rule"></div>
+    <section class="block chapter c-connect" id="connected">
+      <div class="wrap">
+        <div class="head center">
+          <p class="eyebrow reveal">Everything connected</p>
+          <h2 class="display reveal" style="--d:1">One tool. <span class="grad">Not twenty tabs.</span></h2>
+          <p class="lead reveal" style="--d:2">Every item, station and character you see is a link to the rest of the app. Start from a shortage on the Overview and end up at the cheapest hub to fix it, without typing a name twice.</p>
+        </div>
+        <div class="split">
+          <div class="palette reveal zoom" aria-label="A demonstration of the app's Search views box" role="img">
+            <div class="palette-bar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <div class="palette-input"><span class="palette-typed">what to build</span><span class="palette-caret"></span><span class="palette-ghost"></span></div>
+              <kbd>Esc</kbd>
+            </div>
+            <div class="palette-results">
+              <div class="palette-row on"><span class="palette-ico"></span><span class="palette-text"><span class="palette-title">Recommended jobs <em>Industry Planner</em></span><span class="palette-desc">What is worth building now</span></span><kbd>Enter</kbd></div>
+              <div class="palette-row"><span class="palette-ico"></span><span class="palette-text"><span class="palette-title">Multi build <em>Industry Planner</em></span><span class="palette-desc">Paste a list of items: materials, build time, cost, and what to build or buy</span></span></div>
+            </div>
+            <div class="palette-foot"><span><b>↑↓</b> move</span><span><b>Enter</b> open</span><span><b>Tab</b> complete</span></div>
+          </div>
+          <ul class="points">
+            <li class="reveal"><h3>Press <span class="keys"><kbd>Space</kbd></span> and go anywhere.</h3><p>Search views finds any tab or any view inside one. It forgives typos, initials and word order: <span class="mono">rj</span> finds Recommended jobs, <span class="mono">pi bal</span> finds the planetary Balance view.</p></li>
+            <li class="reveal" style="--d:1"><h3>Every item is a link.</h3><p>From any item name: its market, everywhere you own it, and how to build it. From any station or pilot: the assets there.</p></li>
+            <li class="reveal" style="--d:2"><h3>Back always works.</h3><p>Jump across tabs as far as you like. Back returns you to exactly the view, filter and scroll you left.</p></li>
+            <li class="reveal" style="--d:3"><h3>Copy buttons that paste into EVE.</h3><p>Hover any number or name to copy it. Quantities and prices copy without separators, so the game accepts them.</p></li>
+          </ul>
+        </div>
+
+        <div class="grid">
+          <article class="card s12 row reveal">
+            <div class="card-text">
+              <p class="eyebrow">Hauling</p>
+              <h3>Every pickup and delivery, on one map.</h3>
+              <p>Courier contracts, stockpile restocks, planetary pickups and your own directives become one task list, with the route drawn across New Eden, the cargo volume, and the ship that fits it.</p>
+            </div>
+            <a class="card-shot" href="screenshots/hauling.webp" data-zoom="Hauling"><img src="screenshots/hauling-map.webp" width="1400" height="1120" loading="lazy" alt="A map of New Eden with a hauling route drawn from Jita to Amarr."></a>
+          </article>
+        </div>
+
+        <div class="tiles">
+          <div class="tile reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/></svg><h3>Skill Objectives</h3><p>Note why each skill is queued, and see what a remap or better implants would save.</p></div>
+          <div class="tile reveal" style="--d:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-6 4-12 14-14-2 10-8 14-14 14Z"/><path d="M5 19l5-5"/></svg><h3>Launch Pad</h3><p>Start your other EVE tools and bookmarks from one place, all at once if you like.</p></div>
+          <div class="tile reveal" style="--d:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><h3>Settings Manager</h3><p>Back up your EVE client layouts and copy one character's windows to all the others.</p></div>
+          <div class="tile reveal" style="--d:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><h3>Directives &amp; Todos</h3><p>A to-do list and a notepad tied to places, so the note shows up where you need it.</p></div>
+          <div class="tile reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M16.5 7.5c-1-1.2-2.600-2-4.500-2-2.500 0-4.500 1.300-4.500 3.300 0 4.400 9.500 2 9.500 6.400 0 2-2.200 3.300-5 3.300-2.200 0-4-.8-5-2.200"/></svg><h3>Wallet Journal</h3><p>Every ISK in and out, your market trades, and a cashflow breakdown by category.</p></div>
+          <div class="tile reveal" style="--d:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.500v9L12 21l-8-4.500v-9L12 3Z"/><path d="m4 7.500 8 4.500 8-4.500M12 12v9"/></svg><h3>Stockpiles</h3><p>Set targets for what you keep on hand, and see every shortage as a list you can buy.</p></div>
+          <div class="tile reveal" style="--d:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="6" rx="2"/><rect x="3" y="13" width="18" height="6" rx="2"/><path d="M7 8h.01M7 16h.01"/></svg><h3>Backup &amp; Restore</h3><p>Everything the app has saved, in one file you can keep or move to another PC.</p></div>
+          <div class="tile reveal" style="--d:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800"/><path d="M20 4v5h-5"/></svg><h3>Stays up to date</h3><p>Tells you when a new version is out, shows what changed, and installs when you say so.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================ Privacy ================================ -->
+    <div class="rule"></div>
+    <section class="block chapter c-privacy" id="privacy">
+      <div class="wrap">
+        <div class="head center">
+          <p class="eyebrow reveal">Privacy</p>
+          <h2 class="display reveal" style="--d:1">Your data stays <span class="grad">on your computer.</span></h2>
+          <p class="lead reveal" style="--d:2">There is no Eve Machine server to send it to.</p>
+        </div>
+        <div class="vows">
+          <div class="vow reveal"><p class="big">No server.</p><p>Login tokens (encrypted with your Windows account), synced character data, settings and notes <b>all live on your PC</b>. Game and chat logs are read there and never uploaded.</p></div>
+          <div class="vow reveal" style="--d:1"><p class="big">No account.</p><p>You log in on CCP's own website in your normal browser, so <b>Eve Machine never sees your EVE password</b>. Revoke its access any time at <a href="https://community.eveonline.com/support/third-party-applications/">community.eveonline.com</a>.</p></div>
+          <div class="vow reveal" style="--d:2"><p class="big">No analytics.</p><p>No telemetry, no tracking, no ads. A built-in guide lists <b>every permission the EVE login asks for, and why</b>.</p></div>
+        </div>
+        <p class="fine reveal"><b>The app talks directly to:</b> CCP's ESI and login servers, EVE Tycoon (prices), zKillboard (public kill stats in Local Intel), the EVE University wiki, Fuzzwork, Janice (only with your own API key) and GitHub (update checks). That is the whole list.</p>
+      </div>
+    </section>
+
+    <!-- ================================ Install ================================ -->
+    <div class="rule"></div>
+    <section class="block" id="install">
+      <div class="wrap">
+        <div class="head">
+          <p class="eyebrow reveal">Install</p>
+          <h2 class="display reveal" style="--d:1">Up and running <span class="grad">in about a minute.</span></h2>
+        </div>
+        <div class="two">
+          <ol class="install">
+            <li class="reveal"><strong>Download</strong> <span class="mono">EveMachine-Setup.exe</span> with any Download button on this page.</li>
+            <li class="reveal" style="--d:1"><strong>Run it</strong> It installs for your Windows user only (no administrator prompt) and adds Start Menu and desktop shortcuts.</li>
+            <li class="reveal" style="--d:2"><strong>Add a character</strong> Click Add Character and log in on EVE Online's own website in your normal browser.</li>
+            <li class="reveal" style="--d:3"><strong>Get the game data</strong> On first launch the app offers to download CCP's latest static data (items, blueprints, map). It takes a minute.</li>
+          </ol>
+          <div>
+            <div class="note reveal">
+              <strong>"Windows protected your PC"?</strong> The installer isn't code-signed yet, so Windows SmartScreen doesn't recognise it. Click <strong>More info</strong>, then <strong>Run anyway</strong>.
+            </div>
+            <div class="note" id="checksum-note" hidden>
+              <strong>Checksum (SHA-256)</strong> of <span class="mono" id="checksum-file"></span>:<br>
+              <span class="mono hash" id="checksum"></span><br>
+              Check it in PowerShell with <code>Get-FileHash .\EveMachine-Setup.exe</code>.
+            </div>
+            <div class="note reveal" style="--d:1; border-left-color: var(--link)">
+              <strong>Just looking?</strong> Eve Machine opens in demo mode with a made-up fleet, so you can click through every tab before you log anything in.
+            </div>
+          </div>
+        </div>
+
+        <div class="head" id="whats-new" style="margin-top: clamp(72px, 11vh, 120px)">
+          <p class="eyebrow reveal">What's new</p>
+          <h2 class="display reveal" style="--d:1; font-size: clamp(30px, 4.4vw, 52px)">The latest release.</h2>
+          <p class="lead reveal" style="--d:2" id="notes-title">Eve Machine updates often. These are the notes for the newest version.</p>
+        </div>
+        <div class="notes" id="notes"><p class="loading">Loading release notes… They are also on the <a href="https://github.com/PeytonSch/EveMachine-releases/releases">releases page</a>.</p></div>
+        <button class="btn btn-ghost btn-small notes-more" id="notes-more" type="button" aria-expanded="false" aria-controls="notes" hidden>Show all the notes</button>
+      </div>
+    </section>
+
+    <!-- ================================ Closing ================================ -->
+    <section class="closing">
+      <canvas class="stars" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <img class="logo reveal zoom" src="icon.svg" alt="" width="108" height="108">
+        <h2 class="display reveal" style="--d:1">Fly safe. <span class="grad">Know more.</span></h2>
+        <p class="lead reveal" style="--d:2">Free for Windows. Installed in a minute, and it opens with a demo fleet so you can look around first.</p>
+        <div class="cta reveal" style="--d:3">
+          <a class="btn btn-primary" href="https://github.com/PeytonSch/EveMachine-releases/releases/latest/download/EveMachine-Setup.exe">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
             Download for Windows
           </a>
           <a class="btn btn-ghost" href="https://github.com/PeytonSch/EveMachine-releases/releases">All releases</a>
         </div>
-        <div class="meta" id="release-meta">Windows 10 and 11, 64-bit · Free</div>
-        <a class="hero-shot" href="screenshots/overview.jpg">
-          <img src="screenshots/overview.jpg" width="1920" height="1201" alt="Eve Machine's Overview tab: wallet, assets, industry jobs, planets and market orders across three characters, with a list of what needs attention and what's coming up in the next 48 hours.">
-        </a>
-      </div>
-    </div>
-
-    <section id="tour">
-      <div class="wrap">
-        <h2>Take a look</h2>
-        <p class="sub">Screenshots from the app's demo mode, with made-up characters. Click any of them to see it full size.</p>
-        <div class="tour">
-          <figure>
-            <a href="screenshots/assets.jpg"><img src="screenshots/assets.jpg" width="1920" height="1201" loading="lazy" alt="Asset Manager: everything the characters own, grouped by station, with categories, quantities and market values."></a>
-            <figcaption><strong>Assets.</strong> Everything you own, grouped by station and valued at market prices.</figcaption>
-          </figure>
-          <figure>
-            <a href="screenshots/industry.jpg"><img src="screenshots/industry.jpg" width="1920" height="1201" loading="lazy" alt="Industry Planner: a Caracal blueprint with ME/TE, facility, materials needed, what's in stock and estimated profit."></a>
-            <figcaption><strong>Industry.</strong> Plan a build: materials, what you already have, costs and profit.</figcaption>
-          </figure>
-          <figure>
-            <a href="screenshots/market.jpg"><img src="screenshots/market.jpg" width="1920" height="1201" loading="lazy" alt="Market Browser: a watchlist with buy and sell prices and spreads at Jita."></a>
-            <figcaption><strong>Market.</strong> Live hub prices, spreads and history for your watchlist.</figcaption>
-          </figure>
-          <figure>
-            <a href="screenshots/planetary.jpg"><img src="screenshots/planetary.jpg" width="1920" height="1201" loading="lazy" alt="Planetary Industry dashboard: daily profit, customs tax, problems in the chain and a chart of value over time."></a>
-            <figcaption><strong>Planetary.</strong> What your colonies earn, what's stopped, and how value builds up.</figcaption>
-          </figure>
-          <figure>
-            <a href="screenshots/mining.jpg"><img src="screenshots/mining.jpg" width="1920" height="1201" loading="lazy" alt="Mining ledger: ISK mined per day by ore, pilots, ores mined and where."></a>
-            <figcaption><strong>Mining.</strong> Your ledger by day, ore, pilot and system, valued as you like.</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <section id="features">
-      <div class="wrap">
-        <h2>Everything about your characters, in one place</h2>
-        <p class="sub">Every tab links to the others: click an item to see its market, where you own it, or how to build it.</p>
-        <div class="features">
-          <div class="feature"><h3>Overview</h3><p>What needs your attention today across all your characters.</p></div>
-          <div class="feature"><h3>Assets</h3><p>Everything your characters own (and your corporation's, with the Director role), searchable by item, place and owner, with market values.</p></div>
-          <div class="feature"><h3>Market</h3><p>Prices, price history, trade hub comparison, and how your open orders stand against the competition.</p></div>
-          <div class="feature"><h3>Industry</h3><p>Blueprint planner, material trees, stockpiles, build goals and production pipelines.</p></div>
-          <div class="feature"><h3>Mining</h3><p>Your mining ledger, plus live m³ per hour, ISK per hour and ore hold alerts read from your game logs.</p></div>
-          <div class="feature"><h3>Planetary</h3><p>Colony status, extraction timers, production planning and what your planets earn.</p></div>
-          <div class="feature"><h3>Local Intel</h3><p>Paste local chat to see each pilot's threat level, known gankers and recent kills nearby.</p></div>
-          <div class="feature"><h3>Combat &amp; Missions</h3><p>Damage, hits and bounties from your combat logs, LP and ISK earnings, and cheat sheets for sites and missions.</p></div>
-          <div class="feature"><h3>Hauling</h3><p>Haul tasks and a route map.</p></div>
-          <div class="feature"><h3>Overlays</h3><p>Small always-on-top windows for mining and combat while you play.</p></div>
-          <div class="feature"><h3>And the rest</h3><p>Wallet, skills, todos, appraisals, a program launcher and backups of your EVE client settings.</p></div>
-          <div class="feature"><h3>Stays up to date</h3><p>Tells you when a new version is out, shows what changed, and installs it when you choose.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="install">
-      <div class="wrap two">
-        <div>
-          <h2>Install</h2>
-          <p class="sub">Takes about a minute.</p>
-          <ol class="steps">
-            <li><strong>Download</strong> <span class="mono">EveMachine-Setup.exe</span> with the button above.</li>
-            <li><strong>Run it.</strong> It installs for your Windows user only (no administrator prompt) and adds Start Menu and desktop shortcuts.</li>
-            <li><strong>Add a character.</strong> Click Add Character and log in on EVE Online's own website in your normal browser. Eve Machine never sees your password.</li>
-            <li><strong>Get the game data.</strong> On first launch the app offers to download CCP's latest static data (items, blueprints, map). It takes a minute.</li>
-          </ol>
-        </div>
-        <div class="aside">
-          <div class="note">
-            <strong>"Windows protected your PC"?</strong> The installer isn't code-signed yet, so Windows SmartScreen doesn't recognise it. Click <strong>More info</strong>, then <strong>Run anyway</strong>.
-          </div>
-          <div class="note" id="checksum-note" hidden>
-            <strong>Checksum (SHA-256)</strong> of <span class="mono" id="checksum-file"></span>:<br>
-            <span class="mono hash" id="checksum"></span><br>
-            Check it in PowerShell with <code>Get-FileHash .\EveMachine-Setup.exe</code>.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="whats-new">
-      <div class="wrap">
-        <h2>What's new</h2>
-        <p class="sub" id="notes-title">The latest release.</p>
-        <div class="notes" id="notes"><p class="loading">Loading release notes…</p></div>
-      </div>
-    </section>
-
-    <section id="privacy">
-      <div class="wrap">
-        <h2>Privacy</h2>
-        <p class="sub">There is no Eve Machine server, account or analytics.</p>
-        <ul class="plain">
-          <li><strong>Everything stays on your computer:</strong> login tokens (encrypted with your Windows account), synced character data, settings and notes.</li>
-          <li><strong>You log in on CCP's website,</strong> so Eve Machine never sees your EVE password. You can revoke its access any time at <a href="https://community.eveonline.com/support/third-party-applications/">community.eveonline.com</a>.</li>
-          <li><strong>Game and chat logs</strong> are read on your computer for the features that use them, and never uploaded.</li>
-          <li><strong>The app talks directly to</strong> CCP's ESI and login servers, EVE Tycoon (prices), zKillboard (public kill stats in Local Intel), the EVE University wiki, Fuzzwork, Janice (only with your own API key) and GitHub (update checks).</li>
-        </ul>
+        <p class="meta reveal" style="--d:4" data-release="meta">Windows 10 and 11, 64-bit · Free</p>
       </div>
     </section>
   </main>
@@ -288,75 +687,20 @@
       <div class="links">
         <a href="https://github.com/PeytonSch/EveMachine-releases/releases">Releases</a>
         <a href="https://github.com/PeytonSch/EveMachine-releases/issues">Report a problem</a>
+        <a href="#privacy">Privacy</a>
       </div>
       <p>EVE Online and the EVE logo are the registered trademarks of CCP hf. All rights are reserved worldwide. All other trademarks are the property of their respective owners. EVE Online, the EVE logo, EVE and all associated logos and designs are the intellectual property of CCP hf. All artwork, screenshots, characters, vehicles, storylines, world facts or other recognizable features of the intellectual property relating to these trademarks are likewise the intellectual property of CCP hf. CCP hf. has granted permission to Eve Machine to use EVE Online and all associated logos and designs for promotional and information purposes but does not endorse, and is not in any way affiliated with, Eve Machine. CCP is in no way responsible for the content on or functioning of this program, nor can it be liable for any damage arising from the use of this program.</p>
     </div>
   </footer>
 
-  <script>
-    // Fills in the version, date, checksum and release notes from GitHub's public API. The page works
-    // without it: the Download button always points at the newest release's EveMachine-Setup.exe.
-    (function () {
-      var API = 'https://api.github.com/repos/PeytonSch/EveMachine-releases/releases/latest';
-      var notesEl = document.getElementById('notes');
+  <dialog class="zoom" id="zoom" aria-label="Screenshot at full size">
+    <img alt="">
+    <p class="zoom-caption"></p>
+  </dialog>
 
-      function esc(s) {
-        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-      }
-      function inline(s) {
-        return esc(s)
-          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-          .replace(/`([^`]+)`/g, '<code>$1</code>')
-          .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
-      }
-      // Just enough Markdown for CHANGELOG.md sections: headings, bullets, paragraphs.
-      function renderNotes(md) {
-        var out = [], inList = false;
-        md.replace(/\r/g, '').split('\n').forEach(function (line) {
-          var t = line.trim();
-          var bullet = /^[-*]\s+(.*)$/.exec(t);
-          if (bullet) {
-            if (!inList) { out.push('<ul>'); inList = true; }
-            out.push('<li>' + inline(bullet[1]) + '</li>');
-            return;
-          }
-          if (inList) { out.push('</ul>'); inList = false; }
-          var heading = /^#{1,6}\s+(.*)$/.exec(t);
-          if (heading) out.push('<h3>' + inline(heading[1]) + '</h3>');
-          else if (t) out.push('<p>' + inline(t) + '</p>');
-        });
-        if (inList) out.push('</ul>');
-        return out.join('');
-      }
-      function showNotesFallback() {
-        notesEl.innerHTML = '<p class="loading">Release notes are on the <a href="https://github.com/PeytonSch/EveMachine-releases/releases">releases page</a>.</p>';
-      }
-
-      fetch(API, { headers: { Accept: 'application/vnd.github+json' } })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function (rel) {
-          var version = String(rel.tag_name || '').replace(/^v/, '');
-          var date = rel.published_at ? new Date(rel.published_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '';
-          var assets = rel.assets || [];
-          var installer = assets.filter(function (a) { return a.name === 'EveMachine-Setup.exe'; })[0];
-          var sizeMb = installer ? Math.round(installer.size / 1048576) + ' MB · ' : '';
-
-          if (version) {
-            document.getElementById('release-meta').innerHTML =
-              '<strong>Version ' + esc(version) + '</strong>' + (date ? ' · ' + esc(date) : '') +
-              ' · ' + sizeMb + 'Windows 10 and 11, 64-bit · Free';
-            document.getElementById('notes-title').textContent = 'Eve Machine ' + version + (date ? ', released ' + date : '') + '.';
-          }
-          if (installer && typeof installer.digest === 'string' && installer.digest.indexOf('sha256:') === 0) {
-            document.getElementById('checksum-file').textContent = installer.name;
-            document.getElementById('checksum').textContent = installer.digest.slice(7).toUpperCase();
-            document.getElementById('checksum-note').hidden = false;
-          }
-          if (rel.body && rel.body.trim()) notesEl.innerHTML = renderNotes(rel.body);
-          else showNotesFallback();
-        })
-        .catch(showNotesFallback);
-    })();
-  </script>
+  <!-- What the app's Search views box answers after each keystroke, taken from the app's own
+       matcher (see app.js, paletteDemo). -->
+  <script type="application/json" id="palette-script">{"empty":[0,1,2,3],"runs":[{"q":"what to build","steps":[[4,5,6,7],[8,9,10,11],[9,10,8,11],[9,10,8,11],[9,10,8,11],[9,11,10,8],[9,10,8,11],[9,10,8,11],[11,10,12,13],[11,13,12,14],[11,12,13],[11,12],[11,12]]},{"q":"cheapest hub","steps":[[15,16,17,18],[16,17,18,19],[20,21,10,13],[20,13,22,21],[13,22,20],[13,22],[13,22],[13,22],[13,22],[22,13],[13,22],[13,22]]},{"q":"rj","steps":[[11,23,24,25],[11,26]]},{"q":"net worth","steps":[[7,10,11,27],[7,10,28,29],[7,29,30,31],[7,29,30,31],[7,31,9,32],[7],[7],[7],[7]]},{"q":"ore hold","steps":[[2,9,0,16],[9,12,33,34],[34,23,35,36],[34,23,35,36],[23,35,36,37],[23,35,0,37],[23,35],[23,35]]},{"q":"pi bal","steps":[[38,29,2,39],[29,40,32,41],[29,40,32,41],[32,14,41,42],[43,44,22,42],[43]]},{"q":"undercut","steps":[[37,45,46,10],[45,47,25,2],[47,45,25],[47,45],[47],[47],[47],[47]]}],"entries":[["Overview","","Today at a glance: what needs you now"],["Characters","","Pilot roster"],["Launch Pad","","Tools and bookmarks, launch programs"],["Settings Manager","","Client layouts and backups of EVE settings files"],["Wallet Journal","","Cashflow ledger"],["Wallet Journal","Wallet Journal","Every ISK in and out"],["Wallet Bounties & Rewards Feed","Mission Tracker","Bounties and mission rewards from the wallet"],["Net Worth","Wallet Journal","Wallets and asset value over time"],["ESI Scope Guide","Account Manager","Every permission the EVE login asks for, and why"],["Sell or convert","Planetary Industry","What to sell and what to convert"],["About & Privacy","Application Settings","Version, updates and changelog, license, privacy and the services the app contacts"],["Recommended jobs","Industry Planner","What is worth building now"],["Multi build","Industry Planner","Paste a list of items: materials, build time, cost, and what to build or buy"],["Shopping List","","Lists of items to buy, with stockpile shortfalls and what they cost at each trade hub"],["Pipeline Details & Profitability","Stockpiles","One pipeline in detail: profit per product, sales, what is still to buy, stages"],["Corp & Social","","EVE mail, chat history and corporation projects"],["Chat popup","Floating tools","Floating window with live chat; pin it on top of EVE"],["Chat Alerts","Application Settings","Alerts from the EVE chat logs"],["Chat history","Corp & Social","Live chat and the chat logs of every channel, by day"],["Chain","Planetary Industry","Production chain from P0 to P4"],["Mission & Site Cheat Sheet","Mission Tracker","Damage types, resists and triggers for missions and combat sites"],["Appraisals","","Appraise a pasted list of items with Janice"],["Compare hubs for a list","Market Browser","Total a pasted shopping list at every trade hub and see where it is cheapest"],["Mining rate","Mining","Live m³/h and ore holds from the game logs"],["Mission Runs Ledger","Mission Tracker","Every mission run, ISK and LP per hour"],["Assign Rewards","Mission Tracker","Assign loot, LP and wallet changes to sessions"],["Industry jobs","Industry Planner","Jobs in progress and waiting for delivery; track running jobs as build goals"],["Directives & Todos","","Todo list and location notepad"],["Industry Planner","","Blueprints, ME/TE and jobs"],["Planetary Industry","","Planetary industry: colonies and chains"],["Planets","Planetary Industry","Every planet and colony per character"],["Chain planner","Planetary Industry","Plan a chain and the planets for it"],["Dashboard","Planetary Industry","Every colony at a glance"],["Full Production Chain","Stockpiles","A pipeline from products to raw materials: every job, build or buy"],["Mining","","Mining ledger, yield and live rate"],["Mining popup","Floating tools","Floating window with the live mining rate and ore holds"],["Mining ledger","Mining","Ore mined per day from ESI, its value and stock"],["Kept Stockpile Status","Stockpiles","A stockpile a pipeline keeps filled for your own use: on hand, in production, in transit, still short"],["PvE Ships & Munitions Watcher","Mission Tracker","PvE ships and their ammo stock"],["Planner","Industry Planner","Cost to build an item from its blueprint"],["Hauling","Planetary Industry","Pickups and routes for PI"],["Pipeline Dashboard","Stockpiles","Readiness of every pipeline and stockpile"],["Local scan","Local Combat Intel","Threat of each pilot in a pasted local list"],["Balance","Planetary Industry","Deficits and surplus across the chain"],["Local Combat Intel","","Paste local, see who is dangerous"],["EVE mail","Corp & Social","Every character's mail in one inbox: corp, alliance, personal and mailing lists"],["Static Data","Application Settings","Update the EVE static data"],["My Orders","Market Browser","Your open orders against the order book"]]}</script>
+  <script src="app.js" defer></script>
 </body>
 </html>
